@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/promptthestars
+    username: postgres
+    password: password # TODO: Update this to your local PostgreSQL password
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        
+  ai:
+    mcp:
+      client:
+        stdio:
+          connections:
+            rishi-ai:
+              command: rishi-ai-mcp

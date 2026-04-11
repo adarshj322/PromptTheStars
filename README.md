@@ -40,18 +40,17 @@ Ensure you have the following installed locally:
 Create a PostgreSQL database named `promptthestars`. Make sure to update your database credentials (username and password) in:
 `backend/src/main/resources/application.yml`
 
-### 3. Running the Backend
-Navigate to the backend directory and launch Spring Boot:
+### 3. Local Deployment (Docker Compose)
+The easiest way to run the entire stack locally is utilizing Docker.
+Ensure your Docker Daemon is running, and from the root project directory run:
+
 ```bash
-cd backend
-mvn spring-boot:run
+docker-compose up --build
 ```
 
-### 4. Running the Frontend
-Navigate to the frontend workspace, install dependencies, and start the Angular server:
-```bash
-cd frontend
-npm install
-npm start
-```
-The chat application and dashboard will be available at [http://localhost:4200](http://localhost:4200).
+Docker will automatically:
+1. Spin up the **PostgreSQL database** (with `pgvector` pre-installed to map your RAG memories).
+2. Build and launch the **Spring Boot API** (pre-packaging python and orchestrating `rishi-ai-mcp`).
+3. Serve the **Angular Frontend** over an Nginx proxy.
+
+The application will immediately be accessible at [http://localhost:4200](http://localhost:4200).

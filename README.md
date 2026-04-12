@@ -12,12 +12,12 @@ PromptTheStars is an open-source, production-grade AI astrology web application.
 ## 🛠 Tech Stack
 
 ### Frontend (Client)
-- **Angular 18** 
+- **Angular 21** (Served via Node 24)
 - **Angular Material** + Customizable Chat Component
 - **Vanilla CSS** with modern aesthetics (glassmorphism, smooth micro-animations).
 
 ### Backend (Orchestration)
-- **Java 17 & Spring Boot 3.4.x**
+- **Java 25 & Spring Boot 4.0.5**
 - **Spring AI** (Orchestrates LLM generation and RAG retrieval)
 - **REST APIs & Model Context Protocol (MCP)**
 
@@ -28,29 +28,25 @@ PromptTheStars is an open-source, production-grade AI astrology web application.
 
 ## ⚙️ Setup Instructions
 
+Because the application leverages vector databases and Python AI processes communicating with the JVM via native I/O streams, the entire architecture is fully containerized for seamless "one-click" local deployment.
+
 ### 1. Prerequisites
-Ensure you have the following installed locally:
-- **Node.js** (v18+)
-- **Java** (JDK 17+)
-- **Maven**
-- **PostgreSQL** (ensure the `pgvector` extension is enabled)
-- The python astrology engine `rishi-ai-mcp` (must be installed globally in your environment, e.g., via `pip install` or `uv`)
+Ensure you have the following installed on your machine:
+- **Docker**
+- **Docker Compose**
 
-### 2. Database Configuration
-Create a PostgreSQL database named `promptthestars`. Make sure to update your database credentials (username and password) in:
-`backend/src/main/resources/application.yml`
+*Note: You do NOT need to manually install Java, Node.js, Python, Maven, PostgreSQL, or `rishi-ai-mcp`. Everything is securely built and isolated during the multi-stage Docker builds.*
 
-### 3. Local Deployment (Docker Compose)
-The easiest way to run the entire stack locally is utilizing Docker.
-Ensure your Docker Daemon is running, and from the root project directory run:
+### 2. Local Deployment
+From the root directory of the project, launch the stack:
 
 ```bash
 docker-compose up --build
 ```
 
 Docker will automatically:
-1. Spin up the **PostgreSQL database** (with `pgvector` pre-installed to map your RAG memories).
-2. Build and launch the **Spring Boot API** (pre-packaging python and orchestrating `rishi-ai-mcp`).
-3. Serve the **Angular Frontend** over an Nginx proxy.
+1. Spin up the **PostgreSQL database** (with the `pgvector` extension pre-installed).
+2. Build and launch the **Spring Boot API** (packaging Python internally and orchestrating the `rishi-ai-mcp` library).
+3. Build the **Angular Frontend** cleanly and serve it over an Nginx web server proxy.
 
-The application will immediately be accessible at [http://localhost:4200](http://localhost:4200).
+The application and dashboard will be immediately accessible at [http://localhost:4200](http://localhost:4200).

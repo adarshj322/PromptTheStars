@@ -16,9 +16,22 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         
   ai:
+    openai:
+      api-key: ${OPENROUTER_API_KEY}
+      base-url: https://openrouter.ai/api/v1
+      chat:
+        options:
+          # Use any model string from OpenRouter
+          model: anthropic/claude-3-haiku
+      embedding:
+        options:
+          # OpenRouter supports embedding models like Nomic
+          model: openai/text-embedding-3-small
     mcp:
       client:
         stdio:
           connections:
             rishi-ai:
               command: rishi-ai-mcp
+              args: []
+

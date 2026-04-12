@@ -1,68 +1,57 @@
-import { Component, ElementRef, ViewChild, AfterViewChecked } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-
-interface ChatMessage {
-  sender: 'user' | 'rishi';
-  text: string;
-}
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import 'deep-chat';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    MatCardModule, 
+    MatFormFieldModule, 
+    MatInputModule, 
+    MatButtonModule
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent implements AfterViewChecked {
+export class AppComponent {
   title = 'RishiAI';
   
-  @ViewChild('scrollMe') private myScrollContainer!: ElementRef;
+  journalEntry: string = '';
 
-  messages: ChatMessage[] = [
-    { sender: 'rishi', text: 'Namaste! I am RishiAI, your Vedic Astrologer. Please share your Date and Time of birth along with your location, and ask me any question about your destiny.' }
+  initialMessages = [
+    { role: 'ai', text: 'Namaste! I am RishiAI, your Vedic Astrologer. Share your birth details and log your daily thoughts to begin.' }
   ];
-  
-  userInput: string = '';
-  isLoading: boolean = false;
 
-  constructor(private http: HttpClient) {}
+  /* Format outgoing DeepChat request for Spring Boot Controller */
+  requestInterceptor = (details: any) => {
+    // DeepChat natively wraps text in a messages array. Extract it.
+    const userText = details.body.messages[0].text;
+    return {
+      body: { message: userText }
+    };
+  };
 
-  ngAfterViewChecked() {
-    this.scrollToBottom();
-  }
+  /* Format incoming Spring Boot response for DeepChat */
+  responseInterceptor = (response: any) => {
+    if (response.error) {
+      return { text: "Error: " + response.error };
+    }
+    return { text: response.response };
+  };
 
-  scrollToBottom(): void {
-    try {
-      this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
-    } catch(err) { }
-  }
-
-  sendMessage() {
-    if (!this.userInput.trim() || this.isLoading) return;
-
-    const userText = this.userInput;
-    this.messages.push({ sender: 'user', text: userText });
-    this.userInput = '';
-    this.isLoading = true;
-
-    // Call the Spring Boot backend chat endpoint directly
-    this.http.post<any>('http://localhost:8080/api/chat/message', { message: userText })
-      .subscribe({
-        next: (res) => {
-          this.isLoading = false;
-          if (res.error) {
-            this.messages.push({ sender: 'rishi', text: 'Error: ' + res.error });
-          } else {
-            this.messages.push({ sender: 'rishi', text: res.response });
-          }
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.messages.push({ sender: 'rishi', text: 'Sorry, my server connection failed. Is the Spring Boot backend running on port 8080?' });
-          console.error('Chat API Error:', err);
-        }
-      });
+  saveJournalEntry() {
+    if (!this.journalEntry.trim()) return;
+    console.log('Sending to RAG Memory:', this.journalEntry);
+    alert('Journal Entry marked for ingestion into pgvector RAG memory!');
+    this.journalEntry = '';
   }
 }

@@ -1,56 +1,59 @@
-<main class="app-container">
-  <!-- Minimal Dashboard / Profile Section -->
-  <aside class="sidebar">
-    <div class="logo">
-      <h1>RishiAI 🌌</h1>
-      <p>Vedic Intelligence</p>
-    </div>
-    
-    <div class="profile-card">
-      <h3>Active Chart</h3>
-      <div class="field"><span class="label">Status:</span> <span>Waiting for Birth Data...</span></div>
-      <div class="field"><span class="label">BTR Deviation:</span> <span class="badge warning">Unknown</span></div>
-      <small>The Deviation Meter will calibrate once you share major life events.</small>
-    </div>
+<main class="dashboard-container">
 
-    <div class="menu">
-      <button class="active">Daily Reading</button>
-      <button>Journal / RAG Memory</button>
-      <button>Checklists</button>
+  <!-- Left: The Consultation Room (DeepChat) -->
+  <section class="consultation-pane">
+    <div class="glass-card chat-wrapper">
+      <h2 class="pane-title">Consultation with RishiAI</h2>
+      <deep-chat 
+        [request]="{ url: 'http://localhost:8080/api/chat/message' }"
+        [requestInterceptor]="requestInterceptor"
+        [responseInterceptor]="responseInterceptor"
+        [initialMessages]="initialMessages"
+        style="width: 100%; height: 100%; border-radius: 12px; border: none; font-family: 'Manrope', sans-serif;">
+      </deep-chat>
     </div>
-  </aside>
+  </section>
 
-  <!-- Chat Area -->
-  <section class="chat-section">
-    <div class="chat-header">
-      <h2>Astrology Consultation Room</h2>
-    </div>
+  <!-- Right: RAG Memory & Context -->
+  <section class="context-pane">
     
-    <div class="chat-box" #scrollMe>
-      <div *ngFor="let msg of messages" class="message-wrapper" [ngClass]="msg.sender">
-        <div class="avatar">{{ msg.sender === 'rishi' ? '🕉️' : '👤' }}</div>
-        <div class="bubble">
-          <pre style="white-space: pre-wrap; font-family: inherit; margin: 0;">{{ msg.text }}</pre>
+    <!-- Top Card: RAG Memory Journal -->
+    <mat-card class="glass-card journal-card">
+      <mat-card-header>
+        <mat-card-title>Daily Journal</mat-card-title>
+        <mat-card-subtitle>Submitting thoughts trains your RAG Memory.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="fill" class="w-100 mt-3">
+          <mat-label>How was your day?</mat-label>
+          <textarea matInput [(ngModel)]="journalEntry" rows="5" placeholder="Log your thoughts..."></textarea>
+        </mat-form-field>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-button class="celestial-trigger" (click)="saveJournalEntry()">Save Entry</button>
+      </mat-card-actions>
+    </mat-card>
+
+    <!-- Bottom Card: Astral Context (Planetary Widget) -->
+    <mat-card class="glass-card transit-card mt-4">
+      <mat-card-header>
+        <mat-card-title>Transit Pulse</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="transit-content">
+        <div class="planet-row">
+          <span class="planet-icon">☽</span>
+          <span class="planet-info">Moon in Aries</span>
         </div>
-      </div>
-      
-      <div *ngIf="isLoading" class="message-wrapper rishi">
-        <div class="avatar">🕉️</div>
-        <div class="bubble shimmer">Rishi is fetching the planetary positions via MCP...</div>
-      </div>
-    </div>
+        <div class="planet-row">
+          <span class="planet-icon">♄</span>
+          <span class="planet-info">Saturn in Aquarius</span>
+        </div>
+        <div class="planet-row">
+          <span class="planet-icon">♃</span>
+          <span class="planet-info">Jupiter in Taurus</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
 
-    <div class="chat-input-area">
-      <input 
-        type="text" 
-        [(ngModel)]="userInput" 
-        (keyup.enter)="sendMessage()" 
-        placeholder="E.g., I was born on May 12, 1990 at 14:30 in London. When will I get married?"
-        [disabled]="isLoading"
-      />
-      <button (click)="sendMessage()" [disabled]="!userInput.trim() || isLoading">
-        Ask Rishi
-      </button>
-    </div>
   </section>
 </main>

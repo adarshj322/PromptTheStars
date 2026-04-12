@@ -13,8 +13,7 @@ public class TestController {
     @GetMapping("/connection")
     public Map<String, Object> testConnection() {
         return Map.of(
-            "status", "UP",
-            "message", "Spring Boot is running, PostgreSQL configured, and MCP configured via application.yml"
-        );
+                "status", "UP",
+                "message", "Spring Boot is running, PostgreSQL configured, and MCP configured via application.yml");
     }
 }

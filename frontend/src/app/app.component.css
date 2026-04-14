@@ -49,8 +49,10 @@
 }
 
 /* Angular Material Overrides (Celestial Intelligence) */
-mat-card {
+::ng-deep .mat-mdc-card {
+  background-color: transparent !important;
   color: var(--text-primary) !important;
+  box-shadow: none !important;
 }
 mat-card-header {
   margin-bottom: 1rem;

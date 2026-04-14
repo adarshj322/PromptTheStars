@@ -27,6 +27,29 @@ export class AppComponent {
   
   journalEntry: string = '';
 
+  // DeepChat styling configurations injected directly to its Shadow DOM API
+  chatStyle = { 
+    width: '100%', 
+    height: '100%', 
+    border: 'none', 
+    backgroundColor: 'transparent' 
+  };
+  
+  messageStyles = {
+    default: {
+      user: { bubble: { backgroundColor: 'rgba(216, 185, 255, 0.1)', color: '#d8b9ff', border: '1px solid rgba(216, 185, 255, 0.2)' } },
+      ai: { bubble: { backgroundColor: 'rgba(255, 255, 255, 0.05)', color: '#e2e0fb', border: '1px solid rgba(255, 255, 255, 0.08)' } }
+    }
+  };
+
+  textInput = {
+    styles: {
+      container: { backgroundColor: '#111125', border: '1px solid rgba(75, 68, 79, 0.15)', borderRadius: '12px' },
+      text: { color: '#e2e0fb', padding: '10px' }
+    },
+    placeholder: { text: 'Ask RishiAI a question...', style: { color: '#bfc6dd' } }
+  };
+
   initialMessages = [
     { role: 'ai', text: 'Namaste! I am RishiAI, your Vedic Astrologer. Share your birth details and log your daily thoughts to begin.' }
   ];
@@ -36,6 +59,7 @@ export class AppComponent {
     // DeepChat natively wraps text in a messages array. Extract it.
     const userText = details.body.messages[0].text;
     return {
+      headers: { 'Content-Type': 'application/json' },
       body: { message: userText }
     };
   };

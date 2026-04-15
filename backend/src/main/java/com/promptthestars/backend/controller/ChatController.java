@@ -5,6 +5,7 @@ import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -138,11 +139,8 @@ public class ChatController {
         String userMessage = request.get("message");
         
         try {
-            String response = chatClient.prompt(userMessage)
-                    .call()
-                    .content();
-                    
-            return Map.of("response", response);
+            String response = chatClient.prompt(userMessage).call().content();
+            return Map.of("response", response != null ? response : "");
         } catch (Exception e) {
             e.printStackTrace();
             return Map.of("error", e.getMessage() != null ? e.getMessage() : "Unknown AI Error");

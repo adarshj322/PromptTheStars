@@ -36,3 +36,7 @@ build/
 bin/
 *.class
 
+### Environment Files ###
+.env
+.env.local
+

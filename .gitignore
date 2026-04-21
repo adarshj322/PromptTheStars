@@ -43,3 +43,6 @@ dist/
 # Environment Files
 .env
 .env.local
+
+# Kilo
+.kilo/

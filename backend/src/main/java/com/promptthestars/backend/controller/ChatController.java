@@ -17,8 +17,9 @@ public class ChatController {
     private final ChatClient chatClient;
 
     @Autowired
-    public ChatController(ChatClient.Builder builder, List<ToolCallbackProvider> toolProviders) {
+    public ChatController(ChatClient.Builder builder, List<ToolCallbackProvider> toolProviders, org.springframework.ai.vectorstore.VectorStore vectorStore) {
         ChatClient.Builder clientBuilder = builder
+            .defaultAdvisors(org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor.builder(vectorStore).build())
             .defaultSystem("""
                 # RishiAI — System Instruction
 

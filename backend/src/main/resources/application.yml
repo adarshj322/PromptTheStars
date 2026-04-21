@@ -17,16 +17,22 @@ spring:
         
   ai:
     openai:
-      api-key: ${OPENROUTER_API_KEY}
-      base-url: https://openrouter.ai/api/v1
+      api-key: ${OPENAI_API_KEY}
+      base-url: https://openrouter.ai/api
       chat:
         options:
           # Use any model string from OpenRouter
-          model: anthropic/claude-3-haiku
+          model: nvidia/nemotron-3-super-120b-a12b:free
       embedding:
         options:
           # OpenRouter supports embedding models like Nomic
           model: openai/text-embedding-3-small
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1536
     mcp:
       client:
         stdio:

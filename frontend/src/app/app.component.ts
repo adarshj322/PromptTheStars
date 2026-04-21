@@ -5,6 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import 'deep-chat';
 
 @Component({
@@ -16,7 +17,8 @@ import 'deep-chat';
     MatCardModule, 
     MatFormFieldModule, 
     MatInputModule, 
-    MatButtonModule
+    MatButtonModule,
+    HttpClientModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './app.component.html',
@@ -26,6 +28,8 @@ export class AppComponent {
   title = 'RishiAI';
   
   journalEntry: string = '';
+
+  constructor(private http: HttpClient) {}
 
   // DeepChat styling configurations injected directly to its Shadow DOM API
   chatStyle = { 
@@ -74,8 +78,18 @@ export class AppComponent {
 
   saveJournalEntry() {
     if (!this.journalEntry.trim()) return;
-    console.log('Sending to RAG Memory:', this.journalEntry);
-    alert('Journal Entry marked for ingestion into pgvector RAG memory!');
-    this.journalEntry = '';
+
+    this.http.post('http://localhost:8080/api/journal', {
+      content: this.journalEntry
+    }).subscribe({
+      next: (res: any) => {
+        alert('Entry ingested into Vector memory!');
+        this.journalEntry = '';
+      },
+      error: (err) => {
+        console.error('Error saving entry:', err);
+        alert('Failed to save to RAG Memory.');
+      }
+    });
   }
 }

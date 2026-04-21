@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequestMapping("/api/journal")
@@ -51,17 +52,39 @@ public class JournalController {
 
         repository.save(entry);
 
-        // 2. Map into Spring AI Document for RAG Memory
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("type", "journal");
         if (entry.getTags() != null) {
             metadata.put("tags", String.join(", ", entry.getTags()));
         }
-        
-        Document doc = new Document(request.content(), metadata);
-        vectorStore.add(List.of(doc));
+        String content = request.content();
+        Long entryId = entry.getId();
 
-        return Map.of("status", "success", "message", "Memory recorded in DB and VectorStore.");
+        CompletableFuture.runAsync(() -> {
+            try {
+                Document doc = new Document(content, metadata);
+                vectorStore.add(List.of(doc));
+                JournalEntry savedEntry = repository.findById(entryId).orElse(null);
+                if (savedEntry != null) {
+                    savedEntry.setEmbeddingPending(false);
+                    repository.save(savedEntry);
+                }
+            } catch (Exception e) {
+                System.err.println("Embedding failed for entry " + entryId + ": " + e.getMessage());
+            }
+        });
+
+        return Map.of("status", "success", "id", entry.getId().toString());
+    }
+
+    @GetMapping("/{id}/status")
+    public Map<String, Object> getEntryStatus(@PathVariable Long id) {
+        return repository.findById(id)
+            .map(entry -> Map.<String, Object>of(
+                "id", entry.getId(),
+                "embeddingPending", entry.isEmbeddingPending()
+            ))
+            .orElse(Map.<String, Object>of("error", "not found"));
     }
 
     public record JournalEntryRequest(String content) {}

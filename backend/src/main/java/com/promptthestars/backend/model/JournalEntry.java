@@ -25,6 +25,9 @@ public class JournalEntry {
     @Column(nullable = false)
     private LocalDateTime timestamp;
     
+    @Column(nullable = false)
+    private boolean embeddingPending = true;
+    
     @PrePersist
     protected void onCreate() {
         if (timestamp == null) {
